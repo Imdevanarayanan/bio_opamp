@@ -1,0 +1,30 @@
+* MyOpAmp.sub - Ultra-Low-Power Biomedical Op-Amp Subcircuit
+*
+* Define the pins: INP, INN, OUT, VDD, VSS
+.SUBCKT MyOpAmp 3 5 7 6 0
+*
+* .include must be inside the .SUBCKT if it's not globally included
+.include "1um_model.sp"
+*
+* 1. Transistors (Internal nodes: 1, 2, 4, 9)
+* M_name Drain Gate Source Body Model W L
+*
+* First Stage (NMOS Input)
+m1 1 3 2 0 N_1u w=50u l=5u  ; INP is node 3
+m2 4 5 2 0 N_1u w=50u l=5u  ; INN is node 5
+m3 1 1 6 6 P_1u w=10u l=5u  ; VDD is node 6
+m4 4 1 6 6 P_1u w=10u l=5u  ; VDD is node 6
+m5 2 9 0 0 N_1u w=20u l=5u  ; VSS is node 0
+
+* Second Stage
+m6 7 4 6 6 P_1u w=200u l=5u ; OUT is node 7
+m7 7 9 0 0 N_1u w=100u l=5u
+
+* Biasing
+m8 9 9 0 0 N_1u w=20u l=5u  ; Bias Mirror Reference
+ib 6 9 400na              ; Master Bias Current (Internal)
+
+* Internal Compensation
+Cc 4 7 2pf                ; Compensation capacitor
+
+.ENDS MyOpAmp
